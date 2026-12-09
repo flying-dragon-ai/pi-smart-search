@@ -1,13 +1,14 @@
 {
 	"name": "pi-smart-search",
-	"version": "0.2.0",
+	"version": "0.3.0",
 	"description": "Pi extension that wraps the local smart-search CLI: sourced web search, fetch, Chinese search, and library docs. 把本机 smart-search 包成 pi 工具，检索带出处，密钥不进参数。",
 	"type": "module",
 	"license": "MIT",
 	"keywords": ["pi-package", "pi", "pi-extension", "smart-search", "web-search", "research"],
 	"files": ["extensions", "skills", "README.md", "LICENSE"],
 	"scripts": {
-		"test": "node --test extensions/smart-search/*.test.ts"
+		"test": "node --test extensions/smart-search/*.test.ts",
+		"verify:pack": "node scripts/verify-pack.mjs"
 	},
 	"repository": {
 		"type": "git",

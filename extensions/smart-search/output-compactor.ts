@@ -12,7 +12,18 @@ const MAX_ITEM_CHARS = 300;
 const MAX_NESTED_ITEM_CHARS = 240;
 
 /** Fields rendered by the dedicated passes below; the structural pass skips them. */
+/** Verdict fields that must survive truncation: they answer "is this channel
+ * healthy" and sit at the tail of a full doctor dump. */
+const VERDICT_FIELDS = [
+	"degraded",
+	"degraded_reason",
+	"retrieval_connection_verified",
+	"minimum_profile_ok",
+	"error_type",
+];
+
 const RENDERED_FIELDS = new Set([
+	...VERDICT_FIELDS,
 	"ok",
 	"provider",
 	"query",
@@ -147,6 +158,12 @@ export function compactCliOutput(raw: string, maxChars: number = MAX_MODEL_CHARS
 	const sources = (doc.sources ?? doc.results ?? doc.citations ?? []) as Array<Record<string, unknown>>;
 	const lines: string[] = [];
 	if (doc.ok !== undefined) lines.push(`ok: ${String(doc.ok)}`);
+	// Verdict fields sit at the tail of the CLI payload, past the 12k cap on a
+	// full doctor dump. Hoist them so the answer survives truncation.
+	for (const key of VERDICT_FIELDS) {
+		const text = scalar(doc[key]);
+		if (text !== undefined) lines.push(`${key}: ${text}`);
+	}
 	if (doc.provider) lines.push(`provider: ${String(doc.provider)}`);
 	if (doc.query) lines.push(`query: ${String(doc.query)}`);
 	if (doc.content) lines.push(String(doc.content).slice(0, 6000));

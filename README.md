@@ -30,17 +30,29 @@ pi install npm:pi-smart-search
 
 对模型说：「用 pi_smart_search 查一下 XXX，并抓关键来源。」
 
-| action | 干什么 |
-|---|---|
-| search | 网页检索 |
-| zhipu | 中文/国内源 |
-| fetch | 抓一个 URL |
-| map | 站点结构 |
-| exa | 低噪声检索 |
-| research | 多步研究 |
-| context7-library / context7-docs | 库文档 |
-| doctor / providers | 通道体检 |
+| action | 干什么 | 必填 |
+|---|---|---|
+| search | 网页检索（`providers` 可锁通道） | query |
+| fetch | 抓一个 URL | url |
+| research | 多步研究（`evidenceDir` 落证据） | query |
+| deep | 离线深度研究计划，不联网 | query |
+| route | 只看会走哪条通道 | query |
+| exa | 低噪声检索（`includeDomains`/`excludeDomains`/`startPublishedDate`） | query |
+| exa-similar | 找与某 URL 相似的页面 | url |
+| zhipu | 中文/国内源 | query |
+| context7-library / context7-docs | 库文档 | query / libraryId+query |
+| map | 站点结构 | url |
+| academic / bilibili | 学术论文 / B站视频 | query |
+| xhs / wechat / zhihu / weibo / pan / magnet / ebook | 私域平台 | query |
+| doctor / providers | 配置与通道体检 | 无 |
+| smoke | 路由冒烟（默认离线 mock，`live` 打真实请求） | 无 |
+| diagnose | OpenAI 兼容通道定向排障 | 无 |
+| model | 查看已配置的服务商模型 | 无 |
+| agent-guide | 读 CLI 自带的 Agent 使用说明 | 无 |
 
+可选参数：`count`、`timeoutSeconds`、`budget`（quick/standard/deep）、`fixture`（私域离线样例）、
+`providers`（search 通道过滤，逗号分隔）、`includeDomains`/`excludeDomains`（exa 域名锁）、
+`startPublishedDate`（exa 起始日期）、`evidenceDir`（research/deep 证据目录）、`live`（smoke 真实请求）。
 工具返回压缩后的正文和来源 URL。全文落在项目 `.pi/smart-search/`。
 
 ## 私域搜索

@@ -106,3 +106,116 @@ test("research budget defaults to quick and accepts an override", () => {
 	]);
 	assert.equal(buildArgv({ action: "research", query: "q", budget: "deep" })[3], "deep");
 });
+
+test("search pins channels with --providers and omits it when blank", () => {
+	assert.deepEqual(buildArgv({ action: "search", query: "q", providers: "xai-responses,exa" }), [
+		"search",
+		"q",
+		"--providers",
+		"xai-responses,exa",
+		"--format",
+		"json",
+		"--timeout",
+		"120",
+	]);
+	assert.ok(!buildArgv({ action: "search", query: "q", providers: "   " }).includes("--providers"));
+});
+
+test("exa domain filters are nargs-style, one argv slot per domain", () => {
+	assert.deepEqual(
+		buildArgv({
+			action: "exa",
+			query: "q",
+			count: 3,
+			includeDomains: ["sec.gov", "  ", "europa.eu"],
+			excludeDomains: ["medium.com"],
+			startPublishedDate: "2026-01-01",
+		}),
+		[
+			"exa-search",
+			"q",
+			"--num-results",
+			"3",
+			"--include-domains",
+			"sec.gov",
+			"europa.eu",
+			"--exclude-domains",
+			"medium.com",
+			"--start-published-date",
+			"2026-01-01",
+			"--format",
+			"json",
+		],
+	);
+	assert.ok(!buildArgv({ action: "exa", query: "q", includeDomains: [] }).includes("--include-domains"));
+	assert.throws(
+		() => buildArgv({ action: "exa", query: "q", includeDomains: Array.from({ length: 51 }, (_, i) => `d${i}.com`) }),
+		/at most 50 domains/,
+	);
+});
+
+test("research and deep forward the evidence directory", () => {
+	assert.deepEqual(buildArgv({ action: "research", query: "q", evidenceDir: "evidence/r1" }).slice(0, 6), [
+		"research",
+		"q",
+		"--budget",
+		"quick",
+		"--evidence-dir",
+		"evidence/r1",
+	]);
+	assert.deepEqual(buildArgv({ action: "deep", query: "q" }).slice(0, 4), ["deep", "q", "--budget", "standard"]);
+	assert.ok(!buildArgv({ action: "research", query: "q" }).includes("--evidence-dir"));
+});
+
+test("diagnostic actions build their documented argv", () => {
+	assert.deepEqual(buildArgv({ action: "smoke" }), ["smoke", "--mock", "--format", "json"]);
+	assert.deepEqual(buildArgv({ action: "smoke", live: true }), ["smoke", "--live", "--format", "json"]);
+	assert.deepEqual(buildArgv({ action: "model" }), ["model", "current", "--format", "json"]);
+	assert.deepEqual(buildArgv({ action: "agent-guide" }), ["agent-guide"]);
+	assert.deepEqual(buildArgv({ action: "diagnose", timeoutSeconds: 45 }), [
+		"diagnose",
+		"openai-compatible",
+		"--timeout",
+		"45",
+		"--format",
+		"json",
+	]);
+	assert.deepEqual(buildArgv({ action: "exa-similar", url: "https://e.com/a", count: 4 }), [
+		"exa-similar",
+		"https://e.com/a",
+		"--num-results",
+		"4",
+		"--format",
+		"json",
+	]);
+});
+
+test("every action maps to a CLI subcommand the fork actually exposes", () => {
+	// Guards against adding an action whose argv head is not a real subcommand.
+	const heads = new Set(ACTIONS.map((action) => buildArgv({ action, query: "q", url: "https://e.com", libraryId: "/a/b" })[0]));
+	for (const head of heads) {
+		assert.ok(
+			[
+				"search",
+				"fetch",
+				"research",
+				"deep",
+				"route",
+				"exa-search",
+				"exa-similar",
+				"zhipu-search",
+				"context7-library",
+				"context7-docs",
+				"map",
+				"doctor",
+				"providers",
+				"smoke",
+				"diagnose",
+				"model",
+				"agent-guide",
+				"private-search",
+			].includes(head),
+			`unknown CLI subcommand: ${head}`,
+		);
+	}
+});

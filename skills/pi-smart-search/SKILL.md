@@ -11,15 +11,21 @@ description: 用本机 smart-search CLI 做带出处的网页检索。当需要�
 
 | 需求 | action | 必填 |
 |---|---|---|
-| 普通网页事实 | `search` | query |
+| 普通网页事实 | `search` | query（`providers` 可锁通道，如 `xai-responses,exa`） |
 | 中文、国内政策/新闻 | `zhipu` | query |
 | 已有 URL，要页面正文 | `fetch` | url |
 | 站点结构 | `map` | url |
-| 低噪声官方页/论文 | `exa` | query |
+| 低噪声官方页/论文 | `exa` | query（`includeDomains` 锁一手域名，`startPublishedDate` 限日期） |
+| 找与某页相似的来源 | `exa-similar` | url |
 | 库/SDK/框架文档 | `context7-library` 再 `context7-docs` | query / libraryId+query |
-| 多步交叉验证 | `research` | query（`budget` 可选 quick/standard/deep） |
+| 多步交叉验证 | `research` | query（`budget` 可选 quick/standard/deep，`evidenceDir` 落证据） |
+| 只要研究计划，不联网 | `deep` | query |
 | 只看会走哪条通道 | `route` | query |
 | 通道挂了 | `doctor` 或 `providers` | 无 |
+| 路由/回退冒烟 | `smoke` | 无（默认离线 mock，`live` 打真实请求） |
+| OpenAI 兼容通道排障 | `diagnose` | 无 |
+| 看已配置的模型 | `model` | 无 |
+| 读 CLI 自带说明 | `agent-guide` | 无 |
 | 小红书笔记 | `xhs` | query |
 | 微信公众号文章 | `wechat` | query |
 | 知乎问答 | `zhihu` | query |

@@ -82,3 +82,21 @@ test("does not repeat content or sources in the structural pass", () => {
 	assert.equal(out.split("UNIQUE_BODY").length - 1, 1);
 	assert.equal(out.split("https://x/1").length - 1, 1);
 });
+
+test("hoists verdict fields above the truncation cap", () => {
+	// A real doctor dump is ~28 KB; the tail carries the verdict.
+	const filler = Array.from({ length: 400 }, (_, i) => ({ provider: `p${i}`, state: "closed" }));
+	const raw = JSON.stringify({
+		ok: true,
+		providers: filler,
+		degraded: false,
+		retrieval_connection_verified: true,
+		minimum_profile_ok: true,
+		error_type: "",
+	});
+	const out = compactCliOutput(raw);
+	assert.ok(out.includes("degraded: false"), "degraded must survive truncation");
+	assert.ok(out.includes("retrieval_connection_verified: true"));
+	assert.ok(out.includes("minimum_profile_ok: true"));
+	assert.equal(out.split("degraded: false").length - 1, 1, "verdict must not repeat in the structural pass");
+});

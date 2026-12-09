@@ -26,9 +26,9 @@ const Params = Type.Object({
 		description: ACTION_ENUM_DESCRIPTION,
 	}),
 	query: Type.Optional(
-		Type.String({ description: "检索词。search/research/route/exa/zhipu/私域平台均必填" }),
+		Type.String({ description: "检索词。search/research/deep/route/exa/zhipu/私域平台均必填" }),
 	),
-	url: Type.Optional(Type.String({ description: "fetch/map 的 URL" })),
+	url: Type.Optional(Type.String({ description: "fetch/map/exa-similar 的 URL" })),
 	libraryId: Type.Optional(Type.String({ description: "context7-docs 的 library id，先用 context7-library 拿到" })),
 	count: Type.Optional(Type.Number({ description: "结果条数，默认 8（map 默认 20）" })),
 	timeoutSeconds: Type.Optional(Type.Number({ description: "超时秒数，默认 120" })),
@@ -40,13 +40,30 @@ const Params = Type.Object({
 	fixture: Type.Optional(
 		Type.Boolean({ description: "私域/垂直动作返回本地样例，不连适配器；离线自检用" }),
 	),
+	providers: Type.Optional(
+		Type.String({ description: "search 的通道过滤，逗号分隔，如 xai-responses,exa；默认 auto" }),
+	),
+	includeDomains: Type.Optional(
+		Type.Array(Type.String(), { description: "exa 只在这些域名内检索，一手源核验用" }),
+	),
+	excludeDomains: Type.Optional(Type.Array(Type.String(), { description: "exa 排除这些域名" })),
+	startPublishedDate: Type.Optional(
+		Type.String({ description: "exa 起始发布日期，YYYY-MM-DD" }),
+	),
+	evidenceDir: Type.Optional(
+		Type.String({ description: "research/deep 的证据落盘目录" }),
+	),
+	live: Type.Optional(
+		Type.Boolean({ description: "smoke 发真实请求；默认离线 mock" }),
+	),
 });
 
 const TOOL_DESCRIPTION =
 	"用本机 smart-search CLI 做带出处的检索：公域网页（search/exa/zhipu）、私域平台（xhs/wechat/zhihu/weibo/pan/magnet/ebook）、" +
-	"内置垂直引擎（academic 学术、bilibili 视频）、库文档（context7）与站点抓取（fetch/map）。" +
+	"内置垂直引擎（academic 学术、bilibili 视频）、库文档（context7）与站点抓取（fetch/map/exa-similar）。" +
 	"密钥在本机配置里，不要在参数里传 key。事实类问题先 search 或 zhipu，再 fetch 关键来源；" +
-	"私域动作用 --fixture 可离线自检，doctor/providers 看通道是否可用。";
+	"要一手源就 exa 配 includeDomains，要可复现证据就 research 配 evidenceDir。" +
+	"私域动作用 fixture 可离线自检，doctor/providers/smoke/diagnose 看通道是否可用。";
 
 
 export default function (pi: ExtensionAPI) {

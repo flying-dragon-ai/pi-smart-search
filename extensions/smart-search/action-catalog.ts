@@ -19,13 +19,36 @@ function requireText(value: string | undefined, name: string): string {
 	return trimmed;
 }
 
+/** Optional single-value flag: omitted entirely when blank, so the CLI keeps
+ * its own default instead of receiving an empty argument. */
+function optionalFlag(flag: string, value: string | undefined): string[] {
+	const trimmed = value?.trim();
+	return trimmed ? [flag, trimmed] : [];
+}
+
+/** `--include-domains` / `--exclude-domains` are nargs="+": one argv slot per
+ * domain, never a comma-joined string. */
+function domainFlag(flag: string, values: string[] | undefined): string[] {
+	const cleaned = (values ?? []).map((value) => value.trim()).filter(Boolean);
+	if (!cleaned.length) return [];
+	if (cleaned.length > 50) throw new Error(`${flag} accepts at most 50 domains`);
+	return [flag, ...cleaned];
+}
 
 const PUBLIC_SPECS: ActionSpec[] = [
 	{
 		name: "search",
 		summary: "网页检索",
 		required: "query",
-		argv: (a, t) => ["search", requireText(a.query, "query"), "--format", "json", "--timeout", t],
+		argv: (a, t) => [
+			"search",
+			requireText(a.query, "query"),
+			...optionalFlag("--providers", a.providers),
+			"--format",
+			"json",
+			"--timeout",
+			t,
+		],
 	},
 	{
 		name: "fetch",
@@ -37,7 +60,29 @@ const PUBLIC_SPECS: ActionSpec[] = [
 		name: "research",
 		summary: "多步研究",
 		required: "query",
-		argv: (a) => ["research", requireText(a.query, "query"), "--budget", a.budget ?? "quick", "--format", "json"],
+		argv: (a) => [
+			"research",
+			requireText(a.query, "query"),
+			"--budget",
+			a.budget ?? "quick",
+			...optionalFlag("--evidence-dir", a.evidenceDir),
+			"--format",
+			"json",
+		],
+	},
+	{
+		name: "deep",
+		summary: "离线深度研究计划（不联网）",
+		required: "query",
+		argv: (a) => [
+			"deep",
+			requireText(a.query, "query"),
+			"--budget",
+			a.budget ?? "standard",
+			...optionalFlag("--evidence-dir", a.evidenceDir),
+			"--format",
+			"json",
+		],
 	},
 	{
 		name: "route",
@@ -47,9 +92,32 @@ const PUBLIC_SPECS: ActionSpec[] = [
 	},
 	{
 		name: "exa",
-		summary: "低噪声检索",
+		summary: "低噪声检索（可锁域名/日期）",
 		required: "query",
-		argv: (a) => ["exa-search", requireText(a.query, "query"), "--num-results", String(a.count ?? 8), "--format", "json"],
+		argv: (a) => [
+			"exa-search",
+			requireText(a.query, "query"),
+			"--num-results",
+			String(a.count ?? 8),
+			...domainFlag("--include-domains", a.includeDomains),
+			...domainFlag("--exclude-domains", a.excludeDomains),
+			...optionalFlag("--start-published-date", a.startPublishedDate),
+			"--format",
+			"json",
+		],
+	},
+	{
+		name: "exa-similar",
+		summary: "找与某 URL 相似的页面",
+		required: "url",
+		argv: (a) => [
+			"exa-similar",
+			requireText(a.url, "url"),
+			"--num-results",
+			String(a.count ?? 8),
+			"--format",
+			"json",
+		],
 	},
 	{
 		name: "zhipu",
@@ -90,6 +158,26 @@ const PUBLIC_SPECS: ActionSpec[] = [
 		name: "providers",
 		summary: "通道状态",
 		argv: () => ["providers", "status", "--format", "json"],
+	},
+	{
+		name: "smoke",
+		summary: "路由冒烟（默认离线 mock）",
+		argv: (a) => ["smoke", a.live ? "--live" : "--mock", "--format", "json"],
+	},
+	{
+		name: "diagnose",
+		summary: "OpenAI 兼容通道定向排障",
+		argv: (_a, t) => ["diagnose", "openai-compatible", "--timeout", t, "--format", "json"],
+	},
+	{
+		name: "model",
+		summary: "查看已配置的服务商模型",
+		argv: () => ["model", "current", "--format", "json"],
+	},
+	{
+		name: "agent-guide",
+		summary: "读 CLI 自带的 Agent 使用说明",
+		argv: () => ["agent-guide"],
 	},
 ];
 

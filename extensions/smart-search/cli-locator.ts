@@ -9,6 +9,16 @@ import { join } from "node:path";
 const FORK_PATH = "D:/codingProjects/GITHUB/smartsearch/bin/smart-search.js";
 const NPM_PACKAGE_PARTS = ["@konbakuyomu", "smart-search", "npm", "bin", "smart-search.js"];
 
+/** The local fork ships an ESM entrypoint in a package.json without
+ * `"type": "module"`, so Node prints MODULE_TYPELESS_PACKAGE_JSON on every run
+ * and that warning lands in the stderr tail we report as the error. Silence
+ * just that warning; `--disable-warning` exists from Node 21.3. */
+const [NODE_MAJOR, NODE_MINOR] = process.versions.node.split(".").map(Number);
+const NODE_FLAGS =
+	NODE_MAJOR > 21 || (NODE_MAJOR === 21 && NODE_MINOR >= 3)
+		? ["--disable-warning=MODULE_TYPELESS_PACKAGE_JSON"]
+		: [];
+
 export function resolveCliScript(): string {
 	if (process.env.PI_SMART_SEARCH_BIN) return process.env.PI_SMART_SEARCH_BIN;
 	if (existsSync(FORK_PATH)) return FORK_PATH;
@@ -29,7 +39,7 @@ export function buildChildEnv(): NodeJS.ProcessEnv {
 }
 
 export function spawnCli(argv: string[], env: NodeJS.ProcessEnv) {
-	return spawn(process.execPath, [resolveCliScript(), ...argv], {
+	return spawn(process.execPath, [...NODE_FLAGS, resolveCliScript(), ...argv], {
 		env,
 		windowsHide: true,
 		stdio: ["ignore", "pipe", "pipe"],
