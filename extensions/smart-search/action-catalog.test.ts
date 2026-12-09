@@ -29,6 +29,8 @@ test("public actions build the documented argv", () => {
 		"https://example.com",
 		"--format",
 		"json",
+		"--timeout",
+		"120",
 	]);
 	assert.deepEqual(buildArgv({ action: "doctor" }), ["doctor", "--format", "json"]);
 	assert.deepEqual(buildArgv({ action: "providers" }), ["providers", "status", "--format", "json"]);
@@ -56,6 +58,12 @@ test("private actions route to private-search with their platform", () => {
 	}
 });
 
+test("fixture flag is opt-in and only reaches private-search", () => {
+	assert.deepEqual(buildArgv({ action: "xhs", query: "q", fixture: true }).slice(-1), ["--fixture"]);
+	assert.ok(!buildArgv({ action: "xhs", query: "q" }).includes("--fixture"));
+	assert.ok(!buildArgv({ action: "search", query: "q", fixture: true }).includes("--fixture"));
+});
+
 test("missing required params throw a clear error", () => {
 	assert.throws(() => buildArgv({ action: "search" }), /query is required/);
 	assert.throws(() => buildArgv({ action: "fetch" }), /url is required/);
@@ -77,6 +85,24 @@ test("required-param map matches the spec table", () => {
 
 test("timeout override flows into timeout-aware actions only", () => {
 	assert.deepEqual(buildArgv({ action: "search", query: "q", timeoutSeconds: 30 })[5], "30");
+	assert.deepEqual(buildArgv({ action: "fetch", url: "https://e.com", timeoutSeconds: 30 }).slice(-2), [
+		"--timeout",
+		"30",
+	]);
+	assert.deepEqual(buildArgv({ action: "map", url: "https://e.com", timeoutSeconds: 30 }).slice(-2), [
+		"--timeout",
+		"30",
+	]);
 	const argv = buildArgv({ action: "xhs", query: "q", timeoutSeconds: 30 });
 	assert.ok(!argv.includes("--timeout"), "private-search CLI takes no --timeout flag");
+});
+
+test("research budget defaults to quick and accepts an override", () => {
+	assert.deepEqual(buildArgv({ action: "research", query: "q" }).slice(0, 4), [
+		"research",
+		"q",
+		"--budget",
+		"quick",
+	]);
+	assert.equal(buildArgv({ action: "research", query: "q", budget: "deep" })[3], "deep");
 });

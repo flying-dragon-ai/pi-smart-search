@@ -14,12 +14,12 @@ description: 用本机 smart-search CLI 做带出处的网页检索。当需要�
 | 普通网页事实 | `search` | query |
 | 中文、国内政策/新闻 | `zhipu` | query |
 | 已有 URL，要页面正文 | `fetch` | url |
+| 站点结构 | `map` | url |
 | 低噪声官方页/论文 | `exa` | query |
 | 库/SDK/框架文档 | `context7-library` 再 `context7-docs` | query / libraryId+query |
-| 多步交叉验证 | `research` | query |
+| 多步交叉验证 | `research` | query（`budget` 可选 quick/standard/deep） |
 | 只看会走哪条通道 | `route` | query |
 | 通道挂了 | `doctor` 或 `providers` | 无 |
-| 小红书笔记 | `xhs` | query |
 | 小红书笔记 | `xhs` | query |
 | 微信公众号文章 | `wechat` | query |
 | 知乎问答 | `zhihu` | query |

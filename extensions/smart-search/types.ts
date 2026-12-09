@@ -36,6 +36,8 @@ export interface RunArgs {
 	libraryId?: string;
 	count?: number;
 	timeoutSeconds?: number;
+	budget?: "quick" | "standard" | "deep";
+	fixture?: boolean;
 }
 
 export interface RunResult {

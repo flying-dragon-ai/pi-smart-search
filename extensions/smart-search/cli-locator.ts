@@ -16,7 +16,7 @@ export function resolveCliScript(): string {
 }
 
 export function buildChildEnv(): NodeJS.ProcessEnv {
-	const proxy = process.env.PI_SMART_SEARCH_PROXY ?? "http://127.0.0.1:10808";
+	const proxy = process.env.PI_SMART_SEARCH_PROXY ?? "http://127.0.0.1:10809";
 	const configDir = process.env.SMART_SEARCH_CONFIG_DIR ?? join(homedir(), ".config", "smart-search");
 	return {
 		...process.env,

@@ -31,13 +31,13 @@ const PUBLIC_SPECS: ActionSpec[] = [
 		name: "fetch",
 		summary: "抓 URL 正文",
 		required: "url",
-		argv: (a) => ["fetch", requireText(a.url, "url"), "--format", "json"],
+		argv: (a, t) => ["fetch", requireText(a.url, "url"), "--format", "json", "--timeout", t],
 	},
 	{
 		name: "research",
 		summary: "多步研究",
 		required: "query",
-		argv: (a) => ["research", requireText(a.query, "query"), "--budget", "quick", "--format", "json"],
+		argv: (a) => ["research", requireText(a.query, "query"), "--budget", a.budget ?? "quick", "--format", "json"],
 	},
 	{
 		name: "route",
@@ -79,7 +79,7 @@ const PUBLIC_SPECS: ActionSpec[] = [
 		name: "map",
 		summary: "站点结构",
 		required: "url",
-		argv: (a) => ["map", requireText(a.url, "url"), "--limit", String(a.count ?? 20), "--format", "json"],
+		argv: (a, t) => ["map", requireText(a.url, "url"), "--limit", String(a.count ?? 20), "--format", "json", "--timeout", t],
 	},
 	{
 		name: "doctor",
@@ -121,6 +121,7 @@ function privateSpec(platform: string, summary: string): ActionSpec {
 			String(a.count ?? 8),
 			"--format",
 			"json",
+			...(a.fixture ? ["--fixture"] : []),
 		],
 	};
 }

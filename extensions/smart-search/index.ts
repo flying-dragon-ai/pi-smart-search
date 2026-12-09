@@ -32,6 +32,14 @@ const Params = Type.Object({
 	libraryId: Type.Optional(Type.String({ description: "context7-docs 的 library id，先用 context7-library 拿到" })),
 	count: Type.Optional(Type.Number({ description: "结果条数，默认 8（map 默认 20）" })),
 	timeoutSeconds: Type.Optional(Type.Number({ description: "超时秒数，默认 120" })),
+	budget: Type.Optional(
+		StringEnum(["quick", "standard", "deep"], {
+			description: "research 的调研预算，默认 quick",
+		}),
+	),
+	fixture: Type.Optional(
+		Type.Boolean({ description: "私域/垂直动作返回本地样例，不连适配器；离线自检用" }),
+	),
 });
 
 const TOOL_DESCRIPTION =
@@ -49,17 +57,14 @@ export default function (pi: ExtensionAPI) {
 		parameters: Params,
 		async execute(_id, params, signal, _onUpdate, ctx) {
 			const result = await runSmartSearch(params as RunArgs, signal);
-			const fullPath = await persistRawOutput(
-				ctx.cwd,
-				String(params.action),
-				result.raw,
-				result.text,
-			);
+			const fullPath = result.truncated
+				? await persistRawOutput(ctx.cwd, String(params.action), result.raw, result.text)
+				: undefined;
 			const header = [
 				`action=${params.action} exit=${result.exitCode} elapsed=${result.elapsedMs}ms`,
 				`argv: smart-search ${result.argv.join(" ")}`,
 				result.error ? `error: ${result.error}` : "",
-				result.truncated ? `truncated; full text: ${fullPath}` : "",
+				fullPath ? `full output: ${fullPath}` : "",
 			]
 				.filter(Boolean)
 				.join("\n");

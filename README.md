@@ -4,11 +4,13 @@
 
 ## 前提
 
-本机已装 smart-search，且 `smart-search doctor` 能过。默认脚本：
+本机已装 smart-search，且 `smart-search doctor` 能过。脚本按这个顺序解析：
 
-`%APPDATA%\npm\node_modules\@konbakuyomu\smart-search\npm\bin\smart-search.js`
+1. 环境变量 `PI_SMART_SEARCH_BIN`
+2. 本机 fork `D:/codingProjects/GITHUB/smartsearch/bin/smart-search.js`（存在才用，带 private-search）
+3. npm 安装的 `%APPDATA%\npm\node_modules\@konbakuyomu\smart-search\npm\bin\smart-search.js`
 
-换路径：环境变量 `PI_SMART_SEARCH_BIN`。代理默认 `http://127.0.0.1:10808`，用 `PI_SMART_SEARCH_PROXY` 改。
+代理默认 `http://127.0.0.1:10809`（本机唯一 HTTP 入口），用 `PI_SMART_SEARCH_PROXY` 改。子进程继承 `HTTPS_PROXY`/`HTTP_PROXY`，已有值优先。
 
 ## 安装
 
@@ -33,6 +35,7 @@ pi install npm:pi-smart-search
 | search | 网页检索 |
 | zhipu | 中文/国内源 |
 | fetch | 抓一个 URL |
+| map | 站点结构 |
 | exa | 低噪声检索 |
 | research | 多步研究 |
 | context7-library / context7-docs | 库文档 |

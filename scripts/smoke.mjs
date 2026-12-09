@@ -1,6 +1,7 @@
 import { createRequire } from "node:module";
 import { readFileSync, existsSync } from "node:fs";
 import { join } from "node:path";
+import { pathToFileURL } from "node:url";
 
 const WEB = "C:/Users/Administrator/AppData/Roaming/npm/node_modules/@agegr/pi-web/node_modules";
 const require = createRequire(import.meta.url);
@@ -23,7 +24,8 @@ for (const t of ["@earendil-works/pi-coding-agent", "@earendil-works/pi-ai", "@e
 
 const { createJiti } = await import("file://" + join(WEB, "jiti/lib/jiti.mjs"));
 const jiti = createJiti(join(WEB, "@earendil-works/pi-coding-agent/package.json"), { alias, fsCache: false, moduleCache: false });
-const mod = await jiti.import("file:///D:/codingProjects/GITHUB/pi-smart-search/extensions/pi-smart-search.ts");
+const entry = pathToFileURL(join(import.meta.dirname, "..", "extensions", "smart-search", "index.ts")).href;
+const mod = await jiti.import(entry);
 const tools = [];
 mod.default({
 	registerTool: (t) => tools.push(t),
@@ -35,7 +37,13 @@ const ctx = {
 	ui: { notify: (m) => console.log("[notify]", String(m).slice(0, 200)) },
 };
 for (const action of ["xhs", "wechat"]) {
-	const result = await tools[0].execute("t", { action, query: "露营装备", timeoutSeconds: 30 }, undefined, undefined, ctx);
+	const result = await tools[0].execute(
+		"t",
+		{ action, query: "露营装备", timeoutSeconds: 30, fixture: true },
+		undefined,
+		undefined,
+		ctx,
+	);
 	console.log(action, result.content[0].text.split("\n")[0]);
 	if (result.isError && !result.content[0].text.includes("auth_required") && !result.content[0].text.includes("exit=0")) {
 		console.log("SMOKE FAIL", action);
